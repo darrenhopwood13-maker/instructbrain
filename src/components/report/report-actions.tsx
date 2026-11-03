@@ -52,7 +52,6 @@ import { ReportLanguageControl } from "@/components/report/report-language";
 import { isManualOnly } from "@/lib/survey-types";
 import { sendManualReportPdf, sendReportShared } from "@/lib/email/email.functions";
 import type { ResultView } from "@/lib/report/grouping";
-import { useCapabilities } from "@/lib/use-capabilities";
 
 /** The report header has one issue action and one Share menu holding every way out. */
 export function ReportActions({
@@ -69,15 +68,6 @@ export function ReportActions({
   onDetachFromProject?: (() => void) | undefined;
 }) {
   const queryClient = useQueryClient();
-  const { capabilities, loading: capabilitiesLoading } = useCapabilities();
-  /**
-   * Publishing, distributing, sharing and reopening are the `issue` capability. A viewer
-   * reads the report and takes the PDF; showing them a Publish button that the database
-   * will refuse is worse than not showing it at all.
-   */
-  const canIssue = !capabilitiesLoading && capabilities.issue;
-  /** Restructuring a report (moving it between projects, detaching it) is site work. */
-  const canCapture = !capabilitiesLoading && capabilities.capture;
   const [issueOpen, setIssueOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [recipientName, setRecipientName] = useState("");
@@ -299,13 +289,13 @@ export function ReportActions({
   return (
     <>
       <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
-        {canIssue && !isManualOnly(document.snapshot) ? (
+        {!isManualOnly(document.snapshot) ? (
           <ReportLanguageControl
             reportId={document.report.id}
             value={document.report.outputLanguage}
           />
         ) : null}
-        {issued ? canIssue && (
+        {issued ? (
           <Button
             type="button"
             variant="quiet"
@@ -316,7 +306,7 @@ export function ReportActions({
             <Unlock aria-hidden="true" className="size-4" />
             Reopen for editing
           </Button>
-        ) : canIssue && (
+        ) : (
           <Button
             type="button"
             variant="brand"
@@ -333,14 +323,12 @@ export function ReportActions({
           It sits here, as a button rather than a menu item, because a control
           nobody can find is the same as a control that is not there.
         */}
-        {canIssue && (
-          <Button variant="quiet" className="min-h-11 w-full sm:w-auto" asChild>
-            <Link to="/reports/$id/distribute" params={{ id: document.report.id }}>
-              <Users aria-hidden="true" className="size-4" />
-              Distribute
-            </Link>
-          </Button>
-        )}
+        <Button variant="quiet" className="min-h-11 w-full sm:w-auto" asChild>
+          <Link to="/reports/$id/distribute" params={{ id: document.report.id }}>
+            <Users aria-hidden="true" className="size-4" />
+            Distribute
+          </Link>
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -370,7 +358,7 @@ export function ReportActions({
                 Open the report PDF
               </Link>
             </DropdownMenuItem>
-            {canIssue && isManualOnly(document.snapshot) ? (
+            {isManualOnly(document.snapshot) ? (
               <>
                 <DropdownMenuItem
                   className="min-h-11"
@@ -392,7 +380,7 @@ export function ReportActions({
                   {issued ? "Email PDF" : "Publish before emailing"}
                 </DropdownMenuItem>
               </>
-            ) : canIssue && (
+            ) : (
               // A client link is a client-facing act: it needs a published
               // report behind it, exactly as the manualOnly path already
               // required. Until then the row says why instead of silently
@@ -413,19 +401,17 @@ export function ReportActions({
               it takes the same email. Dal, wanting the whole app covered:
               "Needs to operational throughout the app."
             */}
-            {canIssue ? (
-              <DropdownMenuItem
-                className="min-h-11"
-                disabled={!issued}
-                onSelect={() => {
-                  setEmailMode("link");
-                  setEmailOpen(true);
-                }}
-              >
-                <Mail aria-hidden="true" className="size-4" />
-                {issued ? "Send link by email" : "Publish before sending the link"}
-              </DropdownMenuItem>
-            ) : null}
+            <DropdownMenuItem
+              className="min-h-11"
+              disabled={!issued}
+              onSelect={() => {
+                setEmailMode("link");
+                setEmailOpen(true);
+              }}
+            >
+              <Mail aria-hidden="true" className="size-4" />
+              {issued ? "Send link by email" : "Publish before sending the link"}
+            </DropdownMenuItem>
             <DropdownMenuItem className="min-h-11" onSelect={() => pdf.mutate("download")}>
               <Download aria-hidden="true" className="size-4" />
               {issued ? "Download report" : "Download draft PDF"}
@@ -436,13 +422,13 @@ export function ReportActions({
                 Share via device
               </DropdownMenuItem>
             ) : null}
-            {onAddToProject && canCapture ? (
+            {onAddToProject ? (
               <DropdownMenuItem className="min-h-11" onSelect={onAddToProject}>
                 <FolderInput aria-hidden="true" className="size-4" />
                 Add to project
               </DropdownMenuItem>
             ) : null}
-            {onDetachFromProject && canCapture ? (
+            {onDetachFromProject ? (
               <DropdownMenuItem className="min-h-11" onSelect={onDetachFromProject}>
                 <FolderOutput aria-hidden="true" className="size-4" />
                 Detach from project
@@ -619,37 +605,6 @@ function IssueDialog({
                   {blockers.unconfirmed.length === 1 ? " has" : "s have"} not been confirmed by a
                   person:
                   <BlockerRefs findings={blockers.unconfirmed} onJump={jumpTo} />
-                </li>
-              ) : null}
-              {blockers.photoMissing.length > 0 ? (
-                <li>
-                  {blockers.photoMissing.length} entr
-                  {blockers.photoMissing.length === 1 ? "y has" : "ies have"} no photograph. This
-                  record is evidence, so an entry with no photograph cannot be published:
-                  <BlockerRefs findings={blockers.photoMissing} onJump={jumpTo} />
-                </li>
-              ) : null}
-              {blockers.opinionInWording.length > 0 ? (
-                <li>
-                  {blockers.opinionInWording.length} entr
-                  {blockers.opinionInWording.length === 1 ? "y states" : "ies state"} an opinion —
-                  cause, significance or a remedy. This document says on its face that it gives
-                  none:
-                  <BlockerRefs findings={blockers.opinionInWording} onJump={jumpTo} />
-                </li>
-              ) : null}
-              {blockers.unrecordedElements.length > 0 ? (
-                <li>
-                  {blockers.unrecordedElements.length} element
-                  {blockers.unrecordedElements.length === 1 ? " has" : "s have"} no entry at all.
-                  Record it, or exclude it in writing: {blockers.unrecordedElements.join("; ")}.
-                </li>
-              ) : null}
-              {blockers.excludedWithoutNote.length > 0 ? (
-                <li>
-                  {blockers.excludedWithoutNote.length} exclusion
-                  {blockers.excludedWithoutNote.length === 1 ? " does" : "s do"} not say why:
-                  <BlockerRefs findings={blockers.excludedWithoutNote} onJump={jumpTo} />
                 </li>
               ) : null}
             </ul>
