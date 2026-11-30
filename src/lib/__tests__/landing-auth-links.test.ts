@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const landing = readFileSync(resolve(process.cwd(), "src/routes/index.tsx"), "utf8");
+// The sign-in links live on the product page. Since 30 Nov 2026 that page is
+// /brain; "/" is the Instruct family launcher and only redirects.
+const landing = readFileSync(resolve(process.cwd(), "src/routes/brain.tsx"), "utf8");
 const auth = readFileSync(resolve(process.cwd(), "src/lib/auth.ts"), "utf8");
 
 /** Extracts the className strings of every <Link to="/auth/sign-in"> block. */
