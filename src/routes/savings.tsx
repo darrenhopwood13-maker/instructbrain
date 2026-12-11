@@ -18,6 +18,8 @@ export const Route = createFileRoute("/savings")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:url", content: absoluteUrl("/savings") },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/savings") }],
   }),
@@ -45,7 +47,7 @@ function SavingsLanding() {
       </header>
 
       <main id="main" className="flex-1">
-        <section className="shell-container flex min-h-[78dvh] flex-col justify-end pb-12 pt-16 text-center">
+        <section className="shell-container flex min-h-[68dvh] flex-col justify-center pb-12 pt-10 text-center">
           <p className="eyebrow">For UK site managers and surveyors</p>
           <h1 className="editorial-title mx-auto mt-4 max-w-4xl text-4xl font-bold leading-tight sm:text-6xl">
             Photos in. Report out. <span className="text-brand-accent-ink">Minutes, not days.</span>
@@ -75,15 +77,15 @@ function SavingsLanding() {
               {PHOTOS_PER_MANUAL_HOUR} photos by hand, and {APP_MINUTES_PER_SURVEY} minutes per survey
               with instructBrain.
             </p>
-            <div className="glass-panel mt-8 overflow-x-auto rounded-2xl">
-              <table className="w-full min-w-[30rem] text-sm">
+            <div className="mt-8 rounded-lg border border-border bg-surface-raised">
+              <table className="w-full table-fixed text-xs sm:text-sm">
                 <caption className="sr-only">Days and money saved per year</caption>
                 <thead>
                   <tr className="border-b border-border">
-                    <th scope="col" className="p-4 text-left">Surveys a month</th>
+                    <th scope="col" className="p-2 text-left sm:p-4">Surveys a month</th>
                     {RATES.map((rate) => (
-                      <th key={rate} scope="col" className="p-4 text-right">
-                        {money.format(rate)} day rate
+                      <th key={rate} scope="col" className="p-2 text-right sm:p-4">
+                        {money.format(rate)}<span className="block font-normal">day rate</span>
                       </th>
                     ))}
                   </tr>
@@ -93,12 +95,12 @@ function SavingsLanding() {
                     const days = Math.round(yearlySaving(PHOTOS, surveys, 0).days);
                     return (
                       <tr key={surveys} className="border-b border-border last:border-0">
-                        <th scope="row" className="p-4 text-left">
+                        <th scope="row" className="p-2 text-left sm:p-4">
                           <span className="block text-base font-bold">{surveys}</span>
                           <span className="text-muted-foreground">{days} days back a year</span>
                         </th>
                         {RATES.map((rate) => (
-                          <td key={rate} className="p-4 text-right text-lg font-bold tabular-nums text-brand-accent-ink">
+                          <td key={rate} className="p-2 text-right text-xs font-bold tabular-nums text-brand-accent-ink sm:p-4 sm:text-lg">
                             {money.format(yearlySaving(PHOTOS, surveys, rate).money)}
                           </td>
                         ))}
@@ -108,6 +110,11 @@ function SavingsLanding() {
                 </tbody>
               </table>
             </div>
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+              Illustrative labour-value estimates, not guaranteed cash savings. Based on an eight-hour
+              day, before subscription costs. Larger totals represent team capacity, not one person's working year;
+              actual time depends on survey complexity and human review.
+            </p>
             <h3 className="editorial-title mt-14 text-2xl font-bold">Try your own numbers</h3>
             <div className="mt-8">
               <RoiRace />
@@ -120,12 +127,12 @@ function SavingsLanding() {
           <h2 id="steps-heading" className="editorial-title mt-3 text-3xl font-bold sm:text-4xl">Three steps</h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {[
-              { icon: Camera, t: "Take photos", d: "On your phone, on site. Photos are saved as you go." },
-              { icon: CheckCircle2, t: "Check the findings", d: "Each finding is drafted for you. You confirm or change it." },
-              { icon: FileText, t: "Send the PDF", d: "A client-ready report, sent when you press Send." },
-            ].map(({ icon: Icon, t, d }, i) => (
-              <li key={t} className="glass-panel rounded-2xl p-6">
-                <Icon aria-hidden="true" className="size-8 text-brand-accent-ink" />
+              { icon: Camera, img: "/3d/hard-hat-t.png", t: "Take photos", d: "On your phone, on site. Photos are saved as you go." },
+              { icon: CheckCircle2, img: "/3d/blueprints-t.png", t: "Check the findings", d: "AI drafts findings for you to check. Manual templates leave the wording to you." },
+              { icon: FileText, img: "/3d/clipboard-t.png", t: "Send the PDF", d: "A client-ready report, sent when you press Send." },
+            ].map(({ img, t, d }, i) => (
+              <li key={t} className="glass-panel rounded-lg p-6">
+                <img src={img} alt="" width={72} height={72} loading="lazy" className="size-18 object-contain" />
                 <h3 className="mt-4 text-lg font-bold">{i + 1}. {t}</h3>
                 <p className="mt-2 text-muted-foreground">{d}</p>
               </li>
@@ -142,7 +149,7 @@ function SavingsLanding() {
               { icon: ShieldCheck, t: "Real regulation references", d: "Findings point to the health and safety and building regulations that apply." },
               { icon: Hand, t: "A person presses Send", d: "Nothing goes out on its own. Every report and every trade is confirmed by you." },
             ].map(({ icon: Icon, t, d }) => (
-              <li key={t} className="glass-panel rounded-2xl p-6">
+              <li key={t} className="glass-panel rounded-lg p-6">
                 <Icon aria-hidden="true" className="size-8 text-brand-accent-ink" />
                 <h3 className="mt-4 text-lg font-bold">{t}</h3>
                 <p className="mt-2 text-muted-foreground">{d}</p>
@@ -160,7 +167,7 @@ function SavingsLanding() {
               { n: "Standard", p: "£49", d: "For regular site work." },
               { n: "Pro", p: "£99", d: "For busy teams." },
             ].map((tier) => (
-              <li key={tier.n} className="glass-panel rounded-2xl p-6">
+              <li key={tier.n} className="glass-panel rounded-lg p-6">
                 <h3 className="text-lg font-bold">{tier.n}</h3>
                 <p className="editorial-title mt-3 text-3xl font-bold">
                   {tier.p}

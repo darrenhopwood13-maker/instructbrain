@@ -1,5 +1,8 @@
 # Roadmap
 
+## Separate savings landing page
+- [x] Finish the /savings page, validate the estimates and check phone/desktop display without changing the homepage.
+
 - [x] Add definition-driven photo roles for property inventory.
 - [x] Exclude exterior and room overview photos from AI analysis.
 - [x] Show exterior/title-page and room-overview controls in the photo workflow.
